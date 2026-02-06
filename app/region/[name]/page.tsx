@@ -1,9 +1,15 @@
 import { getPokemonByRegion } from '../../../lib/pokeapi';
-import Link from 'next/link'; // <--- 1. IMPORTANTE: Añadir esto
+import Link from 'next/link';
+import { notFound } from 'next/navigation'; // <--- NUEVO IMPORT
 
 export default async function RegionPage({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params; 
   const pokemons = await getPokemonByRegion(name);
+
+  // CAMBIO: Si la API devuelve null (porque la región no existe), forzamos el 404
+  if (!pokemons) {
+    notFound();
+  }
 
   return (
     <main className="p-10">
@@ -11,10 +17,9 @@ export default async function RegionPage({ params }: { params: Promise<{ name: s
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         {pokemons.map((pokemon: any) => (
-          /* 2. CAMBIO CLAVE: Cambiamos 'div' por 'Link' y añadimos el href */
           <Link 
             key={pokemon.id} 
-            href={`/pokemon/${pokemon.id}`}  // <--- Esto hace la magia del clic
+            href={`/pokemon/${pokemon.id}`}
             className="glass-panel p-4 flex flex-col items-center hover:bg-white/10 transition-colors cursor-pointer"
           >
             <span className="text-xs font-mono text-slate-400">#{pokemon.id}</span>

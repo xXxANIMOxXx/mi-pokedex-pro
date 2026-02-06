@@ -5,6 +5,11 @@ export default async function PokemonDetail({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const pokemon = await getPokemon(id);
 
+  // NUEVO: Calculamos los IDs para la navegación
+  const currentId = Number(pokemon.id);
+  const prevId = currentId > 1 ? currentId - 1 : null;
+  const nextId = currentId + 1;
+
   // Colores para las barras de estadísticas
   const statsColors: any = {
     hp: "bg-red-500",
@@ -68,6 +73,28 @@ export default async function PokemonDetail({ params }: { params: Promise<{ id: 
             </div>
           </div>
         </div>
+
+        {/* Botones de siguiente o anterior */}
+        <div className="flex justify-between items-center mt-8 pt-6 border-t border-white/10">
+          {prevId ? (
+            <Link 
+              href={`/pokemon/${prevId}`}
+              className="px-4 py-2 rounded bg-white/5 hover:bg-white/10 text-cyan-300 hover:text-white transition-all text-sm font-bold uppercase"
+            >
+              &lt; Anterior
+            </Link>
+          ) : (
+            <div></div> /* Espacio vacío para mantener alineación si no hay anterior */
+          )}
+
+          <Link 
+            href={`/pokemon/${nextId}`}
+            className="px-4 py-2 rounded bg-white/5 hover:bg-white/10 text-cyan-300 hover:text-white transition-all text-sm font-bold uppercase"
+          >
+            Siguiente &gt;
+          </Link>
+        </div>
+
       </div>
     </main>
   );
